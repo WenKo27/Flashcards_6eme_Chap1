@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application de Cartes de Révision</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- En-tête avec titre et bouton d'aide -->
+        <div class="header-bar">
+            <h1>Cartes de Révision</h1>
+            <button onclick="openHelpModal()" class="btn-help" title="Aide et notice">❓</button>
+        </div>
+
+        <!-- Bouton de bascule de mode -->
+        <div class="mode-toggle-bar">
+            <button id="modeToggleBtn" onclick="toggleMode()" class="btn-mode">🔓 Passer en Mode Édition</button>
+        </div>
+
+        <!-- Barre d'export/import (masquée par défaut en mode révision) -->
+        <div id="backupBar" class="backup-bar edit-only hidden">
+            <button onclick="exportData()" class="btn-backup">💾 Exporter mes cartes (.json)</button>
+            <button onclick="document.getElementById('importFile').click()" class="btn-backup">📂 Importer des cartes</button>
+            <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importData(event)">
+        </div>
+
+        <!-- Section Chapitres -->
+        <div class="chapter-section">
+            <div class="chapter-bar">
+                <label for="chapterSelect"><strong>Chapitre :</strong></label>
+                <select id="chapterSelect" onchange="switchChapter()">
+                </select>
+                <!-- Bouton nouveau dossier (masqué par défaut) -->
+                <button onclick="addNewChapter()" class="btn-add edit-only hidden">+ Dossier</button>
+            </div>
+            <!-- Actions de gestion du chapitre (masquées par défaut) -->
+            <div class="chapter-actions edit-only hidden">
+                <button onclick="renameCurrentChapter()" class="btn-save" style="font-size: 0.8rem; padding: 5px 10px;">Renommer ce chapitre</button>
+                <button onclick="deleteCurrentChapter()" class="btn-delete" style="font-size: 0.8rem; padding: 5px 10px;">Supprimer ce chapitre</button>
+            </div>
+        </div>
+
+        <!-- Tableau de score -->
+        <div class="score-board">
+            <span id="scoreText">Score : 0 / 0 (0%)</span>
+            <button onclick="resetScore()" class="btn-delete" style="font-size: 0.8rem; padding: 5px 10px;">Remettre à zéro</button>
+        </div>
+
+        <!-- Carte -->
+        <div class="card-container" id="cardContainer" onclick="toggleCard()">
+            <div class="card" id="card">
+                <div class="card-face card-front">
+                    <span class="label">Question</span>
+                    <p id="questionText">Chargement...</p>
+                </div>
+                <div class="card-face card-back">
+                    <span class="label">Réponse</span>
+                    <p id="answerText">Chargement...</p>
+                </div>
+            </div>
+        </div>
+        <p class="hint">Cliquez sur la carte pour voir l'autre côté</p>
+
+        <!-- Boutons d'auto-évaluation -->
+        <div class="eval-buttons">
+            <button onclick="answerCard(true)" class="btn-correct">✅ Je sais</button>
+            <button onclick="answerCard(false)" class="btn-incorrect">❌ Je ne sais pas</button>
+        </div>
+
+        <!-- Navigation -->
+        <div class="nav-buttons">
+            <button onclick="prevCard()">Précédent</button>
+            <span id="cardCounter">1 / 1</span>
+            <button onclick="nextCard()">Suivant</button>
+        </div>
+
+        <!-- Section Édition (masquée par défaut) -->
+        <div id="editorSection" class="editor-section hidden">
+            <h2>Gérer la carte active</h2>
+            
+            <div class="form-group">
+                <label for="editQuestion">Question :</label>
+                <div class="toolbar">
+                    <button type="button" onclick="insertTag('editQuestion', '<sup>', '</sup>')" title="Exposant">x²</button>
+                    <button type="button" onclick="insertTag('editQuestion', '<sub>', '</sub>')" title="Indice">x₂</button>
+                    <button type="button" onclick="insertTag('editQuestion', '<b>', '</b>')" title="Gras"><b>G</b></button>
+                    <button type="button" onclick="insertTag('editQuestion', '<i>', '</i>')" title="Italique"><i>I</i></button>
+                </div>
+                <textarea id="editQuestion" rows="2"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="editAnswer">Réponse :</label>
+                <div class="toolbar">
+                    <button type="button" onclick="insertTag('editAnswer', '<sup>', '</sup>')" title="Exposant">x²</button>
+                    <button type="button" onclick="insertTag('editAnswer', '<sub>', '</sub>')" title="Indice">x₂</button>
+                    <button type="button" onclick="insertTag('editAnswer', '<b>', '</b>')" title="Gras"><b>G</b></button>
+                    <button type="button" onclick="insertTag('editAnswer', '<i>', '</i>')" title="Italique"><i>I</i></button>
+                </div>
+                <textarea id="editAnswer" rows="2"></textarea>
+            </div>
+
+            <div class="action-buttons">
+                <button onclick="moveCard(-1)" class="btn-move">▲ Monter</button>
+                <button onclick="moveCard(1)" class="btn-move">▼ Descendre</button>
+                <button onclick="saveCurrentCard()" class="btn-save">Enregistrer</button>
+                <button onclick="addNewCard()" class="btn-add">Ajouter</button>
+                <button onclick="deleteCurrentCard()" class="btn-delete">Supprimer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fenêtre modale d'aide (Notice) -->
+    <div id="helpModal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeHelpModal()">&times;</span>
+            <h2>📖 Notice d'utilisation</h2>
+            
+            <h3>1. 🔓 Le Mode Révision</h3>
+            <ul>
+                <li><b>Choisir un chapitre :</b> Utilisez le menu déroulant en haut.</li>
+                <li><b>Retourner la carte :</b> Cliquez n'importe où sur la carte pour voir la réponse au dos.</li>
+                <li><b>S'auto-évaluer :</b> Cliquez sur <b>"✅ Je sais"</b> ou <b>"❌ Je ne sais pas"</b> pour enregistrer votre score et passer à la carte suivante.</li>
+                <li><b>Score :</b> Suivez votre pourcentage de réussite en temps réel. Le bouton "Remettre à zéro" réinitialise le score du chapitre.</li>
+            </ul>
+
+            <h3>2. 🔒 Le Mode Édition</h3>
+            <ul>
+                <li>Cliquez sur le gros bouton violet pour déverrouiller l'éditeur.</li>
+                <li><b>Dossiers :</b> Créez, renommez ou supprimez vos chapitres.</li>
+                <li><b>Cartes :</b> Ajoutez, modifiez, supprimez ou réorganisez l'ordre des cartes (boutons <i>Monter / Descendre</i>). Pensez à enregistrer les modifications avant de passer à la carte suivante.</li>
+                <li><b>Mise en forme :</b> Utilisez les boutons <b>x²</b> (exposant) et <b>x₂</b> (indice) pour vos formules.</li>
+            </ul>
+
+            <h3>3. 💾 Sauvegarde et Transfert (PC ⇄ Mac)</h3>
+            <ul>
+                <li>En mode édition, utilisez <b>Exporter mes cartes (.json)</b> pour sauvegarder vos questions-réponses.</li>
+                <li>Utilisez <b>Importer des cartes</b> sur un autre ordinateur pour tout retrouver instantanément.</li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
