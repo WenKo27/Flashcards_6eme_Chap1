@@ -24,7 +24,7 @@ const flashcardData = {
         { question: "Qu'est-ce qu'un mélange hétérogène ?", answer: "C'est un mélange dont on <b>distingue</b> des constituants à l'oeil nu." },
         { question: "A quoi s'appplique le mot soluble : un solide, un liquide et/ou un gaz ?", answer: "Le mot soluble s'applique à un <b>solide</b> (et à un gaz aussi)." },
         { question: "Que veut dire soluble ?", answer: "Soluble veut dire qu'un solide (ou un gaz) se dissout dans un liquide : le solide (ou le gaz) et le liquide forment un mélange homogène." },
-        { question: "Quel est le contraire de soluble ?", answer: "C'est <b<insoluble</b>." },
+        { question: "Quel est le contraire de soluble ?", answer: "C'est <b>insoluble</b>." },
         { question: "A quoi s'applique le mot miscible : un solide, un liquide ou un gaz ?", answer: "Le mot miscible s'applique à des <b>liquides</b>." },
         { question: "Que veut dire miscible ?", answer: "Miscible veut dire qu'un liquide forme un mélange homogène avec un autre liquide." },
         { question: "A qui s'applique le mot saturé : un solide, un liquide ou un gaz ?", answer: "Le mot saturé s'applique à un <b>liquide</b>." },
