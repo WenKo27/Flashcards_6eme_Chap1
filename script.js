@@ -20,6 +20,8 @@ const flashcardData = {
         { question: "1 m = ...... km ?", answer: "1 m = 0,001 km" }
     ],
     "Chapitre 2 : les mélanges": [
+        { question: "Qu'est-ce qu'un mélange?", answer: "C'est une matière contenant <b> plusieurs constituants</b>." },
+        { question: "Qu'est-ce qu'un corps pur?", answer: "C'est une matière contenant <b>un seul constituant</b>." },
         { question: "Qu'est-ce qu'un mélange homogène ?", answer: "C'est un mélange dont on <b>ne distingue pas</b> les constituants à l'oeil nu." },
         { question: "Qu'est-ce qu'un mélange hétérogène ?", answer: "C'est un mélange dont on <b>distingue</b> des constituants à l'oeil nu." },
         { question: "A quoi s'appplique le mot soluble : un solide, un liquide et/ou un gaz ?", answer: "Le mot soluble s'applique à un <b>solide</b> (et à un gaz aussi)." },
